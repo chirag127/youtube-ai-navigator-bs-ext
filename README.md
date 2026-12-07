@@ -4,7 +4,7 @@ A Manifest V3 browser extension for YouTube. It adds AI summaries (Google Gemini
 
 ## Current state of this branch
 
-The `HEAD` commit `022f7d3` (`chore: sync before VM migration`) removed the tracked source from the working tree. The full extension source, tests and tooling are in commit `d10d6b7`. To restore a working copy for reading, use `git show d10d6b7:<path>` or `git archive d10d6b7 | tar -x -C <dir>` into a separate folder.
+Commit `022f7d3` (`chore: sync before VM migration`) removed the tracked source from the working tree. Later commits (`9718fe3`, `bd99c09`) only add docs. The full extension source, tests and tooling are in commit `d10d6b7`. To restore a working copy for reading, use `git show d10d6b7:<path>` or `git archive d10d6b7 | tar -x -C <dir>` into a separate folder.
 
 ## Install (from d10d6b7 source)
 
@@ -28,12 +28,16 @@ Settings live in browser storage, set on the Options page: Gemini API key, model
 
 ## Project layout (d10d6b7)
 
-- `extension/manifest.json`: MV3 manifest. Permissions `storage`, `cookies`. Content script on `*://*.youtube.com/*`.
+- `extension/manifest.json`: MV3 manifest. Permissions `storage`, `cookies`. Host permissions `*://*/*` (all sites). Content script on `*://*.youtube.com/*`.
 - `extension/background/`: service worker `sw.js`, message handlers, sender checks.
 - `extension/content/`: content script, transcript, segments, in-page UI.
 - `extension/api/`: Gemini client, prompts, SponsorBlock and other data API clients.
 - `extension/services/`: chunking, segment rules, storage, cache.
-- `extension/popup/`, `options/`, `sidepanel/`, `onboarding/`, `history/`: UI surfaces.
+- `extension/popup/`, `options/`, `onboarding/`, `history/`: UI surfaces.
+- `extension/sidepanel/`: page listed in `web_accessible_resources` for youtube.com (in-page resource; the manifest has no `side_panel` key).
+- `extension/lib/`: `marked-loader.js`.
+- `extension/utils/`: config, model helpers, onboarding check, `yt.js`, segment `patterns/`.
+- `extension/assets/`: icons.
 - `tests/`: Vitest suites. `index.html`, `privacy.html`, `CNAME`: landing page.
 
 See `okf/index.md` for more notes. License: MIT.

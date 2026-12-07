@@ -20,4 +20,4 @@ These scripts exist in `package.json` at `d10d6b7`. They were not run: the curre
 
 Healthy output [GUESS]: Vitest ends with a summary like `Test Files  N passed`; eslint and prettier check print no errors and exit 0.
 
-Gotcha: `.github/workflows/ci.yml` calls `npm run test:unit`, which is not defined in `package.json`. CI would fail at that step.
+Gotcha: `.github/workflows/ci.yml` calls `npm run test:unit`, `npm run test:e2e` and `npm run build`; none is defined in `package.json`. It runs `npx playwright install`, but Playwright is not a devDependency. Its step named "Run Biome Linter and Formatter" runs `npm run lint`, which is eslint. The build step comment assumes WXT, but the project has no bundler. CI would fail at `test:unit`.
