@@ -2,18 +2,19 @@
 okf_version: "0.3"
 title: youtube-ai-navigator-bs-ext knowledge
 description: Durable notes for the YouTube AI Navigator MV3 extension.
+license: MIT
 ---
 
 # youtube-ai-navigator-bs-ext knowledge
 
-Repository-local durable knowledge lives in this plain Markdown bundle.
+Repository-local durable knowledge for this extension, in plain Markdown.
 
-- Keep this index lean; link focused notes for verified facts, decisions, gotchas, and reproducible checks.
+- Keep this index lean; link focused notes for verified facts, decisions, gotchas and checks.
 - Never store secrets or full transcripts.
-- Shared workspace guidance lives in C:/ws/okf/index.md.
+- Agent rules and the command table live in [AGENTS.md](../AGENTS.md).
 
 ## Topics
 
-- [Architecture](architecture.md)
-- [Commands](commands.md)
-- [Decisions](decisions.md)
+- [Architecture](architecture.md): MV3 layout of the `d10d6b7` source.
+- [Commands](commands.md): npm scripts and measured results.
+- [Decisions](decisions.md): design choices evident in the source.
