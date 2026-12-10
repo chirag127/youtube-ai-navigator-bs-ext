@@ -1,0 +1,273 @@
+<section id="general" class="section-content active">
+  <header class="section-header">
+    <h2>General Settings</h2>
+    <p>Configure basic extension behavior</p>
+  </header>
+
+  <div class="glass-card">
+    <h3>Language & Region</h3>
+    <div class="form-group">
+      <label for="outputLanguage">Output Language</label>
+      <select id="outputLanguage" name="outputLanguage" class="form-select">
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="it">Italian</option>
+        <option value="pt">Portuguese</option>
+        <option value="ru">Russian</option>
+        <option value="ja">Japanese</option>
+        <option value="ko">Korean</option>
+        <option value="zh">Chinese (Simplified)</option>
+        <option value="ar">Arabic</option>
+        <option value="hi">Hindi</option>
+      </select>
+      <p class="help-text">Language used for summaries and AI responses.</p>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h3>Transcript Settings</h3>
+    <div class="form-group">
+      <label>Transcript Strategy Priority (Drag to Reorder)</label>
+      <ul id="strategyList" class="sortable-list">
+        <!-- Populated by JS -->
+      </ul>
+      <p class="help-text">
+        Drag items to change the priority order of transcript extraction strategies.
+      </p>
+    </div>
+    <div class="form-group">
+      <label for="transcriptLanguage">Transcript Language</label>
+      <select id="transcriptLanguage" name="transcriptLanguage" class="form-select">
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="it">Italian</option>
+        <option value="pt">Portuguese</option>
+        <option value="ru">Russian</option>
+        <option value="ja">Japanese</option>
+        <option value="ko">Korean</option>
+        <option value="zh">Chinese (Simplified)</option>
+        <option value="ar">Arabic</option>
+        <option value="hi">Hindi</option>
+      </select>
+      <p class="help-text">Preferred language for the video transcript source.</p>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h3>Comments</h3>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="commentsEnabled">Enable Comments Analysis</label>
+        <p class="help-text">Extract and analyze video comments.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="commentsEnabled" name="commentsEnabled" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label for="commentsRetries">Extraction Retry Attempts</label>
+      <input
+        type="number"
+        id="commentsRetries"
+        name="commentsRetries"
+        class="form-input"
+        min="1"
+        max="10"
+        value="5"
+      />
+      <p class="help-text">
+        Number of retry attempts when extracting comments from DOM (1-10, default: 5).
+      </p>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h3>Automation</h3>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoAnalyze">Auto-Analyze Videos</label>
+        <p class="help-text">Automatically start analysis when a video page loads.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoAnalyze" name="autoAnalyze" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoSummarize">Auto-Generate Summary</label>
+        <p class="help-text">Automatically generate comprehensive summary.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoSummarize" name="autoSummarize" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoExtractKeyPoints">Auto-Extract Key Points</label>
+        <p class="help-text">Automatically extract key insights and takeaways.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoExtractKeyPoints" name="autoExtractKeyPoints" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoDetectLanguage">Auto-Detect Language</label>
+        <p class="help-text">Automatically detect video language.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoDetectLanguage" name="autoDetectLanguage" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoLoadTranscript">Auto-Load Transcript</label>
+        <p class="help-text">Automatically fetch transcript on video load.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoLoadTranscript" name="autoLoadTranscript" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoLike">Auto-Like Videos</label>
+        <p class="help-text">Automatically like videos based on analysis.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoLike" name="autoLike" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoThumbsUp">Auto-Thumbs Up</label>
+        <p class="help-text">Automatically give thumbs up to comments.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoThumbsUp" name="autoThumbsUp" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoNext">Auto-Next Video</label>
+        <p class="help-text">Automatically play next video when current ends.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoNext" name="autoNext" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoLoop">Auto-Loop Videos</label>
+        <p class="help-text">Automatically loop videos.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoLoop" name="autoLoop" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h3>Interface & Experience</h3>
+    <div class="form-group">
+      <label for="theme">Theme</label>
+      <select id="theme" name="theme" class="form-select">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="system">System Default</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="uiFontFamily">Font Family</label>
+      <div class="select-wrapper">
+        <select id="uiFontFamily" name="uiFontFamily" class="form-select">
+          <option value="Inter" selected>Inter (Default)</option>
+          <option value="Roboto">Roboto</option>
+          <option value="Open Sans">Open Sans</option>
+          <option value="Lato">Lato</option>
+          <option value="System">System Default</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="uiIconStyle">Icon Style</label>
+      <div class="select-wrapper">
+        <select id="uiIconStyle" name="uiIconStyle" class="form-select">
+          <option value="default" selected>Default (Emoji/Simple)</option>
+          <option value="minimal">Minimal</option>
+          <option value="solid">Solid</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="autoExpandDescription">Auto-Expand Description</label>
+        <p class="help-text">Automatically expand video description on load</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoExpandDescription" name="autoExpandDescription" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="showTimestamp">Show Timestamps</label>
+        <p class="help-text">Display timestamps in summaries and chats</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="showTimestamp" name="showTimestamp" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="smoothScroll">Smooth Scroll</label>
+        <p class="help-text">Enable smooth scrolling for page navigation</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="smoothScroll" name="smoothScroll" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="keyboardShortcuts">Keyboard Shortcuts</label>
+        <p class="help-text">Enable keyboard shortcuts for quick actions</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="keyboardShortcuts" name="keyboardShortcuts" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h3>Data & Privacy</h3>
+    <div class="form-group checkbox-row">
+      <div class="checkbox-label">
+        <label for="saveHistory">Save History</label>
+        <p class="help-text">Keep a local history of summarized videos.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="saveHistory" name="saveHistory" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button id="clearHistory" class="btn btn-danger-outline">Clear History</button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,118 @@
+import { verifySender as vs } from './security/sender-check.js';
+import { validateMessage as vm, sanitizeRequest as sr } from './security/validator.js';
+import { handleGetSettings } from './handlers/settings.js';
+import { handleFetchTranscript } from './handlers/fetch-transcript.js';
+import { handleAnalyzeVideo } from './handlers/analyze-video.js';
+import { handleAnalyzeComments } from './handlers/comments.js';
+import { handleChatWithVideo } from './handlers/chat.js';
+import { handleSaveToHistory } from './handlers/history.js';
+import { handleSaveHistory, handleGetVideoData } from './handlers/video-data.js';
+import { handleGetMetadata } from './handlers/metadata.js';
+import { handleGetCachedData } from './handlers/cache.js';
+import { handleSaveChatMessage } from './handlers/chat-history.js';
+import { handleSaveComments } from './handlers/comments-storage.js';
+import { handleTranscribeAudio } from './handlers/transcribe-audio.js';
+import { handleGetLyrics } from './handlers/get-lyrics.js';
+
+chrome.runtime.onInstalled.addListener(async d => {
+  if (d.reason === 'install') {
+    try {
+      await chrome.tabs.create({ url: chrome.runtime.getURL('onboarding/onboarding.html') });
+    } catch (x) {
+      console.error('Onboard:', x);
+    }
+  } else if (d.reason === 'update')
+    console.log('YAM updated:', chrome.runtime.getManifest().version);
+});
+chrome.runtime.onMessage.addListener((q, s, r) => {
+  const a = q.action || q.type;
+  (async () => {
+    try {
+      if (!vs(s)) {
+        r({ success: false, error: 'Unauthorized' });
+        return;
+      }
+      const v = vm(q);
+      if (!v.valid) {
+        r({ success: false, error: v.error });
+        return;
+      }
+      const n = sr(q);
+      switch (a) {
+        case 'TEST':
+          r({ success: true, message: 'BG running' });
+          break;
+        case 'GET_SETTINGS':
+          await handleGetSettings(r);
+          break;
+        case 'FETCH_TRANSCRIPT':
+          await handleFetchTranscript(n, r);
+          break;
+        case 'ANALYZE_VIDEO':
+          await handleAnalyzeVideo(n, r);
+          break;
+        case 'ANALYZE_COMMENTS':
+          await handleAnalyzeComments(n, r);
+          break;
+        case 'CHAT_WITH_VIDEO':
+          await handleChatWithVideo(n, r);
+          break;
+        case 'SAVE_TO_HISTORY':
+          await handleSaveToHistory(n, r);
+          break;
+        case 'SAVE_HISTORY':
+          r(await handleSaveHistory(n));
+          break;
+        case 'GET_METADATA':
+          await handleGetMetadata(n, r);
+          break;
+        case 'GET_CACHED_DATA':
+          await handleGetCachedData(n, r);
+          break;
+        case 'SAVE_CHAT_MESSAGE':
+          await handleSaveChatMessage(n, r);
+          break;
+        case 'SAVE_COMMENTS':
+          await handleSaveComments(n, r);
+          break;
+        case 'TRANSCRIBE_AUDIO':
+          await handleTranscribeAudio(n, r);
+          break;
+        case 'GET_LYRICS':
+          await handleGetLyrics(n, r);
+          break;
+        case 'GET_VIDEO_DATA':
+          r(await handleGetVideoData(n));
+          break;
+        case 'OPEN_OPTIONS':
+          chrome.runtime.openOptionsPage();
+          r({ success: true });
+          break;
+        default:
+          console.warn('Unknown:', a);
+          r({ success: false, error: 'Unknown' });
+      }
+    } catch (x) {
+      console.error('BG err:', x);
+      r({ success: false, error: x.message });
+    }
+  })();
+  return true;
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          const preloadResponse = await event.preloadResponse;
+          if (preloadResponse) return preloadResponse;
+          return fetch(event.request);
+        } catch (error) {
+          console.error('Err:Fetch', error);
+          return fetch(event.request);
+        }
+      })()
+    );
+  }
+});

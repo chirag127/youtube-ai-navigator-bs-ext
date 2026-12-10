@@ -1,5 +1,5 @@
 ---
-okf_version: "0.3"
+okf_version: '0.3'
 title: youtube-ai-navigator-bs-ext knowledge
 description: Durable notes for the YouTube AI Navigator MV3 extension.
 license: MIT
@@ -15,6 +15,6 @@ Repository-local durable knowledge for this extension, in plain Markdown.
 
 ## Topics
 
-- [Architecture](architecture.md): MV3 layout of the `d10d6b7` source.
+- [Architecture](architecture.md): MV3 layout of the `extension/` source.
 - [Commands](commands.md): npm scripts and measured results.
 - [Decisions](decisions.md): design choices evident in the source.
