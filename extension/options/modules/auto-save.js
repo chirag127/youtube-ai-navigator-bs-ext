@@ -3,13 +3,15 @@ export class AutoSave {
     this.s = sm;
     this.d = d;
     this.t = null;
+    this.timers = new Map();
     this.n = nm;
     this.c = 0;
   }
   async save(p, v) {
-    clearTimeout(this.t);
+    clearTimeout(this.timers.get(p));
     if (this.n) this.n.saving('Saving...');
-    this.t = setTimeout(async () => {
+    this.timers.set(p, setTimeout(async () => {
+      this.timers.delete(p);
       try {
         await this.s.update(p, v);
         this.c++;
@@ -19,7 +21,7 @@ export class AutoSave {
         console.error(`[AutoSave] Failed to save ${p}:`, x);
         if (this.n) this.n.error(`Failed to save: ${x.message}`);
       }
-    }, this.d);
+    }, this.d));
   }
   trigger(cb) {
     clearTimeout(this.t);

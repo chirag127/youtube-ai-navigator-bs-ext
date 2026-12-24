@@ -123,8 +123,7 @@ export class IntegrationsSettings {
         openlibrary: { enabled: this.getCheckbox('api-openlibrary-enabled') },
       };
 
-      this.sm.set('integrations', integrations);
-      await this.sm.save();
+      await this.sm.update('integrations', integrations);
       this.nm.show('Integration settings saved', 'success');
     } catch (err) {
       console.error('[IntegrationsSettings] Save error:', err);

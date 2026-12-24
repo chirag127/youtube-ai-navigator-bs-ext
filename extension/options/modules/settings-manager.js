@@ -19,6 +19,7 @@ export class SettingsManager {
   constructor() {
     this.settings = {};
     this.listeners = [];
+    this.pendingSave = Promise.resolve();
   }
   async load() {
     try {
@@ -36,24 +37,30 @@ export class SettingsManager {
     }
   }
   async save() {
-    try {
-      this.settings._meta = this.settings._meta || {};
-      this.settings._meta.lastUpdated = Date.now();
-      await chrome.storage.sync.set({ config: this.settings });
+    const snapshot = structuredClone(this.settings);
+    return this.persist(() => snapshot);
+  }
+  persist(change) {
+    const operation = this.pendingSave.then(async () => {
+      const next = change();
+      next._meta = { ...next._meta, lastUpdated: Date.now() };
+      await chrome.storage.sync.set({ config: next });
+      this.settings = next;
       this.notify();
       return true;
-    } catch (x) {
-      console.error('[SettingsManager] Save error:', x);
-      throw x;
-    }
+    });
+    this.pendingSave = operation.catch(() => {});
+    return operation;
   }
   mergeWithDefaults(loadedSettings) {
     const d = this.getDefaults(),
       m = JSON.parse(JSON.stringify(d));
     const dm = (t, s) => {
-      for (const k in s) {
+      for (const k of Object.keys(s)) {
+        if (['__proto__', 'constructor', 'prototype'].includes(k))
+          throw new Error('Invalid settings property');
         if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) {
-          t[k] = t[k] || {};
+          if (!t[k] || typeof t[k] !== 'object' || Array.isArray(t[k])) t[k] = {};
           dm(t[k], s[k]);
         } else t[k] = s[k];
       }
@@ -65,23 +72,27 @@ export class SettingsManager {
     if (!p) return this.settings;
     return p.split('.').reduce((o, k) => o?.[k], this.settings);
   }
-  set(p, v) {
-    const k = p.split('.'),
-      propKey = k.pop();
-    if (!this.settings || typeof this.settings !== 'object') this.settings = this.getDefaults();
+  set(p, v, target = this.settings) {
+    const k = p.split('.');
+    if (k.some(key => !key || ['__proto__', 'constructor', 'prototype'].includes(key)))
+      throw new Error('Invalid settings path');
+    const propKey = k.pop();
     const t = k.reduce((o, key) => {
       if (!o[key] || typeof o[key] !== 'object') o[key] = {};
       return o[key];
-    }, this.settings);
+    }, target);
     t[propKey] = v;
   }
   async update(p, v) {
-    this.set(p, v);
-    await this.save();
+    const value = structuredClone(v);
+    await this.persist(() => {
+      const next = structuredClone(this.settings);
+      this.set(p, value, next);
+      return next;
+    });
   }
   async reset() {
-    this.settings = this.getDefaults();
-    await this.save();
+    await this.persist(() => this.getDefaults());
   }
   subscribe(cb) {
     this.listeners.push(cb);
@@ -305,13 +316,54 @@ export class SettingsManager {
     };
   }
   export() {
-    return JSON.stringify(this.settings, null, 2);
+    const excluded = new Set([
+      'apiKey', 'GAK', 'key', 'accessToken', 'clientId', 'customPrompt', 'baseUrl',
+      'prompts', 'hideOnChannels', 'userOverrides', '_meta',
+    ]);
+    const portable = (value, template) => {
+      const result = {};
+      for (const key of Object.keys(template)) {
+        if (excluded.has(key) || value?.[key] === undefined) continue;
+        const item = value[key];
+        if (Array.isArray(template[key])) {
+          if (Array.isArray(item) && item.every(entry => typeof entry === 'number'))
+            result[key] = item;
+        } else if (template[key] && typeof template[key] === 'object') {
+          if (item && typeof item === 'object' && !Array.isArray(item))
+            result[key] = portable(item, template[key]);
+        } else if (typeof item === typeof template[key]) result[key] = item;
+      }
+      return result;
+    };
+    return JSON.stringify(portable(this.settings, this.getDefaults()), null, 2);
   }
   async import(j) {
     try {
       const i = JSON.parse(j);
-      this.settings = i;
-      await this.save();
+      if (!i || typeof i !== 'object' || Array.isArray(i))
+        throw new Error('Settings must be an object');
+      const validate = value => {
+        if (!value || typeof value !== 'object') return;
+        for (const key of Object.keys(value)) {
+          if (['__proto__', 'constructor', 'prototype'].includes(key))
+            throw new Error('Invalid settings property');
+          validate(value[key]);
+        }
+      };
+      validate(i);
+      await this.persist(() => {
+        const merge = (target, source) => {
+          for (const [key, value] of Object.entries(source)) {
+            if (value && typeof value === 'object' && !Array.isArray(value)) {
+              if (!target[key] || typeof target[key] !== 'object' || Array.isArray(target[key]))
+                target[key] = {};
+              merge(target[key], value);
+            } else target[key] = value;
+          }
+          return target;
+        };
+        return this.mergeWithDefaults(merge(structuredClone(this.settings), i));
+      });
       return true;
     } catch (x) {
       console.error('[Settings] Import failed:', x);

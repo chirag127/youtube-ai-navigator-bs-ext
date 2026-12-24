@@ -20,13 +20,14 @@ export class AdvancedSettings {
     };
     if (els.ex)
       els.ex?.addEventListener('click', () => {
-        const d = JSON.stringify(this.s.get(), null, 2);
+        const d = this.s.export();
         const b = new Blob([d], { type: 'application/json' });
         const u = URL.createObjectURL(b);
         const a = document.createElement('a');
         a.href = u;
         a.download = 'youtube-ai-master-settings.json';
         a.click();
+        URL.revokeObjectURL(u);
       });
     if (els.im) els.im?.addEventListener('click', () => els.if?.click());
     if (els.if)
@@ -56,6 +57,10 @@ export class AdvancedSettings {
           setTimeout(() => window.location.reload(), 1000);
         }
       });
+  }
+  set(id, v) {
+    const el = document.querySelector(`#${id}`);
+    if (el) el.value = v;
   }
   chk(id, v) {
     const el = document.querySelector(`#${id}`);

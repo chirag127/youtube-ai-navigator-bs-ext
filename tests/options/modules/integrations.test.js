@@ -1,63 +1,34 @@
 import { IntegrationsSettings } from '../../../extension/options/modules/integrations.js';
-
-// Mock dependencies
-vi.mock('../../../extension/utils/shortcuts/dom.js', () => ({
-  __esModule: true,
-  qs: vi.fn(),
-  id: vi.fn(),
-  ce: vi.fn(),
-}));
+import { SettingsManager } from '../../../extension/options/modules/settings-manager.js';
 
 describe('IntegrationsSettings', () => {
-  let settingsManager;
-  let notificationManager;
-  let integrationsSettings;
-  let mockElements = {};
-
+  let manager, notifications, integrations;
   beforeEach(() => {
-    mockElements = {};
-    const mockEl = selector => {
-      const elId = selector.replace('#', '');
-      if (!mockElements[elId]) {
-        mockElements[elId] = {
-          value: '',
-          checked: false,
-          type: 'text',
-          addEventListener: vi.fn(),
-          appendChild: vi.fn(),
-          classList: {
-            add: vi.fn(),
-            remove: vi.fn(),
-          },
-        };
-      }
-      return mockElements[elId];
-    };
-
-    document.querySelector.mockImplementation(mockEl);
-    document.getElementById.mockImplementation(mockEl);
-    document.createElement.mockImplementation(() => ({
-      className: '',
-      innerHTML: '',
-      appendChild: vi.fn(),
-      addEventListener: vi.fn(),
-    }));
-
-    settingsManager = {
-      get: vi.fn().mockReturnValue({}),
-      set: vi.fn(),
-      save: vi.fn(),
-    };
-
-    notificationManager = {
-      success: vi.fn(),
-    };
-
-    integrationsSettings = new IntegrationsSettings(settingsManager, notificationManager);
+    document.body.innerHTML = '<input id="api-tmdb-key"><input type="checkbox" id="api-tmdb-enabled">';
+    manager = new SettingsManager();
+    manager.settings = manager.getDefaults();
+    notifications = { show: vi.fn() };
+    integrations = new IntegrationsSettings(manager, notifications);
+    chrome.storage.sync.set.mockResolvedValue();
   });
-
-  it('should initialize with default values', () => {
-    integrationsSettings.init();
-    expect(id).toHaveBeenCalled();
+  afterEach(() => { document.body.innerHTML = ''; vi.restoreAllMocks(); });
+  it('loads existing values and persists an edited integration', async () => {
+    manager.settings.integrations = { tmdb: { apiKey: 'synthetic-key', enabled: false } };
+    integrations.init();
+    expect(document.getElementById('api-tmdb-key').value).toBe('synthetic-key');
+    expect(document.getElementById('api-tmdb-enabled').checked).toBe(false);
+    document.getElementById('api-tmdb-enabled').checked = true;
+    await integrations.save();
+    expect(manager.get('integrations.tmdb.enabled')).toBe(true);
+    expect(notifications.show).toHaveBeenCalledWith('Integration settings saved', 'success');
+  });
+  it('preserves previous integration values when persistence fails', async () => {
+    manager.settings.integrations = { tmdb: { apiKey: 'synthetic-key', enabled: false } };
+    integrations.init();
+    chrome.storage.sync.set.mockRejectedValueOnce(new Error('Synthetic storage unavailable'));
+    document.getElementById('api-tmdb-enabled').checked = true;
+    await integrations.save();
+    expect(manager.get('integrations.tmdb.enabled')).toBe(false);
+    expect(notifications.show).toHaveBeenCalledWith('Failed to save integration settings', 'error');
   });
 });

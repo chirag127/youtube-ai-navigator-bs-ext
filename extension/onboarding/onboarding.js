@@ -3,6 +3,7 @@ class OnboardingFlow {
     this.currentStep = 0;
     this.totalSteps = 4;
     this.settings = {};
+    this.pendingSave = Promise.resolve();
     this.init();
   }
   async init() {
@@ -16,28 +17,39 @@ class OnboardingFlow {
       this.settings = r.config || this.getDefaults();
     } catch (err) {
       console.error('Err:LoadSettings', err);
+      this.settings = this.getDefaults();
     }
   }
   async saveSettings(p, v) {
-    try {
+    const operation = this.pendingSave.then(async () => {
+      const next = structuredClone(this.settings);
       const k = p.split('.'),
         last = k.pop(),
         t = k.reduce((o, key) => {
           o[key] = o[key] || {};
           return o[key];
-        }, this.settings);
+        }, next);
       t[last] = v;
-      await chrome.storage.sync.set({ config: this.settings });
+      await chrome.storage.sync.set({ config: next });
+      this.settings = next;
+    });
+    this.pendingSave = operation.catch(() => {});
+    try {
+      await operation;
+      document.getElementById('onboardingStatus').textContent = '';
+      return true;
     } catch (err) {
       console.error('Err:SaveSettings', err);
+      document.getElementById('onboardingStatus').textContent =
+        'Settings were not saved. Please try again.';
+      return false;
     }
   }
   getDefaults() {
     const defaults = {
-      ai: { GAK: '', model: 'gemini-2.5-flash-lite-preview-09-2025' },
+      ai: { GAK: '', model: 'gemini-2.5-flash-lite-preview-09-2025', outputLanguage: 'en' },
       automation: { autoAnalyze: true },
       segments: { enabled: true },
-      ui: { outputLanguage: 'en' },
       _meta: { onboardingCompleted: false, version: '1.0.0', lastUpdated: Date.now() },
     };
     return defaults;
@@ -62,7 +74,7 @@ class OnboardingFlow {
         chrome.tabs.create({ url: 'https://aistudio.google.com/app/apikey' })
       );
     if (ol)
-      ol?.addEventListener('change', e => this.saveSettings('ui.outputLanguage', e.target.value));
+      ol?.addEventListener('change', e => this.saveSettings('ai.outputLanguage', e.target.value));
     if (aa)
       aa?.addEventListener('change', e =>
         this.saveSettings('automation.autoAnalyze', e.target.checked)
@@ -119,7 +131,7 @@ class OnboardingFlow {
         }
         throw new Error(em);
       }
-      await this.saveSettings('ai.GAK', k);
+      if (!(await this.saveSettings('ai.GAK', k))) throw new Error('API key was not saved');
       await chrome.storage.local.set({ GAK: k });
       s.className = 'status-message success';
       s.textContent = '✓ Connection successful! API key saved.';
@@ -161,7 +173,7 @@ class OnboardingFlow {
       if (i === this.currentStep) dt.classList.add('active');
       else if (i < this.currentStep) dt.classList.add('completed');
     });
-    pf.style.width = `${((this.currentStep + 1) / this.totalSteps) * 100}% `;
+    pf.style.width = `${((this.currentStep + 1) / this.totalSteps) * 100}%`;
     bb.disabled = this.currentStep === 0;
     nb.style.display = this.currentStep === this.totalSteps - 1 ? 'none' : 'block';
     this.loadStepData();
@@ -171,7 +183,8 @@ class OnboardingFlow {
       const i = document.getElementById('apiKeyInput');
       if (this.settings.ai?.GAK) i.value = this.settings.ai.GAK;
     } else if (this.currentStep === 2) {
-      document.getElementById('outputLanguage').value = this.settings.ui?.outputLanguage || 'en';
+      document.getElementById('outputLanguage').value =
+        this.settings.ai?.outputLanguage || this.settings.ui?.outputLanguage || 'en';
       document.getElementById('autoAnalyze').checked =
         this.settings.automation?.autoAnalyze || false;
       document.getElementById('enableSegments').checked = this.settings.segments?.enabled !== false;
@@ -179,8 +192,7 @@ class OnboardingFlow {
   }
   async completeOnboarding() {
     try {
-      await this.saveSettings('_meta.onboardingCompleted', true);
-      window.close();
+      if (await this.saveSettings('_meta.onboardingCompleted', true)) window.close();
     } catch (err) {
       console.error('Err:CompleteOnboarding', err);
     }

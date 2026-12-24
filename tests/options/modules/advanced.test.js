@@ -28,8 +28,8 @@ describe('AdvancedSettings', () => {
       return mockElements[elId];
     };
 
-    document.querySelector.mockImplementation(mockEl);
-    document.getElementById.mockImplementation(mockEl);
+    vi.spyOn(document, 'querySelector').mockImplementation(mockEl);
+    vi.spyOn(document, 'getElementById').mockImplementation(mockEl);
 
     settingsManager = {
       get: vi.fn().mockReturnValue({}),
@@ -44,6 +44,8 @@ describe('AdvancedSettings', () => {
 
     advancedSettings = new AdvancedSettings(settingsManager, autoSave);
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   it('should initialize with default values', () => {
     advancedSettings.init();

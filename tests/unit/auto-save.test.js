@@ -1,81 +1,40 @@
 import { AutoSave } from '../../extension/options/modules/auto-save.js';
 
-// Mock dependencies
-const mocks = vi.hoisted(() => ({
-  qs: vi.fn(),
-  on: vi.fn(),
-  e: vi.fn(),
-  to: vi.fn((cb, d) => setTimeout(cb, d)),
-  clt: vi.fn(t => clearTimeout(t)),
-  oe: vi.fn(obj => Object.entries(obj)),
-}));
-
-vi.mock('../../extension/utils/shortcuts/log.js', () => ({
-  e: mocks.e,
-}));
-
-vi.mock('../../extension/utils/shortcuts/global.js', () => ({
-  to: mocks.to,
-  clt: mocks.clt,
-}));
-
-vi.mock('../../extension/utils/shortcuts/core.js', () => ({
-  oe: mocks.oe,
-}));
-
-vi.mock('../../extension/utils/shortcuts/dom.js', () => ({
-  qs: mocks.qs,
-  on: mocks.on,
-}));
-
-describe('AutoSave', () => {
+describe('AutoSave input selectors', () => {
   let settingsManager;
-  let notificationManager;
   let autoSave;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    settingsManager = {
-      update: vi.fn().mockResolvedValue(),
-    };
-    notificationManager = {
-      saving: vi.fn(),
-      success: vi.fn(),
-      error: vi.fn(),
-    };
-    autoSave = new AutoSave(settingsManager, 100, notificationManager);
+    vi.useFakeTimers();
+    settingsManager = { update: vi.fn().mockResolvedValue() };
+    autoSave = new AutoSave(settingsManager, 100);
   });
 
-  it('should use the selector property if provided', () => {
-    const config = {
-      testSetting: {
-        path: 'test.setting',
-        selector: '#custom-selector',
-      },
-    };
-
-    const mockElement = { type: 'text', value: 'value' };
-    mocks.document.querySelector.mockReturnValue(mockElement);
-
-    autoSave.attachToAll(config);
-
-    expect(mocks.qs).toHaveBeenCalledWith('#custom-selector');
-    expect(mocks.on).toHaveBeenCalledWith(mockElement, 'change', expect.any(Function));
-    expect(mocks.on).toHaveBeenCalledWith(mockElement, 'input', expect.any(Function));
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
   });
 
-  it('should fallback to ID if selector is not provided', () => {
-    const config = {
-      defaultSetting: {
-        path: 'default.setting',
-      },
-    };
+  it('uses the selector property for input and change events', async () => {
+    document.body.innerHTML = '<input id="custom-selector" value="first">';
+    autoSave.attachToAll({
+      testSetting: { path: 'test.setting', selector: '#custom-selector' },
+    });
+    const input = document.getElementById('custom-selector');
+    input.dispatchEvent(new Event('input'));
+    await vi.runAllTimersAsync();
+    expect(settingsManager.update).toHaveBeenLastCalledWith('test.setting', 'first');
+    input.value = 'second';
+    input.dispatchEvent(new Event('change'));
+    await vi.runAllTimersAsync();
+    expect(settingsManager.update).toHaveBeenLastCalledWith('test.setting', 'second');
+  });
 
-    const mockElement = { type: 'text', value: 'value' };
-    mocks.document.querySelector.mockReturnValue(mockElement);
-
-    autoSave.attachToAll(config);
-
-    expect(mocks.qs).toHaveBeenCalledWith('#defaultSetting');
+  it('falls back to the configured ID when no selector is provided', async () => {
+    document.body.innerHTML = '<input id="defaultSetting" value="value">';
+    autoSave.attachToAll({ defaultSetting: { path: 'default.setting' } });
+    document.getElementById('defaultSetting').dispatchEvent(new Event('change'));
+    await vi.runAllTimersAsync();
+    expect(settingsManager.update).toHaveBeenCalledWith('default.setting', 'value');
   });
 });

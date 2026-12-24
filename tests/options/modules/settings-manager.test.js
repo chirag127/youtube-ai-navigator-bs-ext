@@ -1,16 +1,7 @@
 import {
   SettingsManager,
   SEGMENT_CATEGORIES,
-} from '../extension/options/modules/settings-manager.js';
-
-vi.mock('../extension/utils/shortcuts/storage.js', () => ({
-  sg: vi.fn(),
-  ss: vi.fn(),
-}));
-
-vi.mock('../extension/utils/shortcuts/log.js', () => ({
-  e: vi.fn(),
-}));
+} from '../../../extension/options/modules/settings-manager.js';
 
 describe('SettingsManager', () => {
   let manager;

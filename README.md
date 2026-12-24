@@ -30,6 +30,8 @@ Known issue: many Vitest suites are out of date. They still mock a removed `exte
 
 Settings live in browser storage and are set on the options page: Gemini API key, model, SponsorBlock, segment actions and feature switches. There are no `.env` files.
 
+Settings exports contain portable preferences only; API credentials, custom prompts, endpoints and channel lists are excluded. Importing a preferences file preserves existing credentials when the file omits them. Browser sync storage is unchanged: this export protection does not disable browser sync or filesystem/cloud backups.
+
 ## Layout
 
 - `extension/manifest.json`: MV3 manifest. Permissions `storage`, `cookies`. Host permissions `*://*/*`. Content script on `*://*.youtube.com/*`.
